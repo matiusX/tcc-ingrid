@@ -1,0 +1,52 @@
+# Configuração central do experimento. Lida pelos scripts em scripts/.
+
+dataset:
+  hf_id: "AndressaStefany/bug-reports"
+  split: "train"
+  text_column: "description"      # única feature textual disponível
+  target_column: "bug_severity"   # alvo de classificação (7 classes)
+
+preprocessing:
+  # "enhancement" não é severidade real (é tipo de issue); normalmente removido.
+  drop_labels: ["enhancement"]
+  min_description_chars: 20        # descarta descrições vazias/triviais
+  max_description_chars: 4000      # trunca textos muito longos no prompt
+  # Subamostragem estratificada (dataset tem 421k linhas; LLM não precisa de tudo)
+  sample_size: 10000               # null = usar tudo
+  test_size: 0.20
+  val_size: 0.10
+  random_seed: 42
+
+# Cenário 1 — Baseline open-source (zero/few-shot)
+baseline:
+  model_id: "Qwen/Qwen2.5-1.5B-Instruct"
+  mode: "few_shot"                 # "zero_shot" | "few_shot"
+  num_few_shot: 4
+  max_new_tokens: 16
+  load_in_4bit: true               # requer CUDA; ignorar no macOS
+
+# Cenário 2 — Fine-tuning PEFT/LoRA (mesmo modelo do baseline)
+finetune:
+  base_model_id: "Qwen/Qwen2.5-1.5B-Instruct"
+  load_in_4bit: true               # QLoRA (requer CUDA)
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  learning_rate: 0.0002
+  num_epochs: 3
+  batch_size: 8
+  grad_accum_steps: 2
+  output_dir: "models/lora-bugtriage"
+
+# Cenário 3 — Benchmark proprietário via API
+benchmark:
+  provider: "anthropic"            # "anthropic" | "openai"
+  model_id: "claude-haiku-4-5"     # alternativa: "gpt-4o-mini"
+  mode: "few_shot"
+  num_few_shot: 4
+  max_eval_samples: 1000           # controla custo da API
+
+evaluation:
+  metrics: ["accuracy", "f1_macro", "f1_weighted"]
+  figures_dir: "results/figures"
+  metrics_dir: "results/metrics"

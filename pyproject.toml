@@ -1,0 +1,62 @@
+[tool.poetry]
+name = "bugtriage"
+version = "0.1.0"
+description = "TCC — Triagem automática de bug reports com LLMs (baseline zero/few-shot, fine-tuning PEFT/LoRA e benchmark via API)"
+authors = ["Ingrid <ingrid@example.com>"]
+readme = "README.md"
+license = "MIT"
+packages = [{ include = "bugtriage", from = "src" }]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.13"
+
+# --- Manipulação de dados ---
+polars = "^1.18"          # ETL principal (rápido, lazy)
+pandas = "^2.2"           # interop com scikit-learn / seaborn / datasets
+pyarrow = "^18.1"         # backend Parquet/Arrow (polars + datasets)
+
+# --- Hugging Face ---
+datasets = "^3.2"         # download e streaming do dataset
+huggingface-hub = "^0.27"
+
+# --- Machine Learning & Fine-Tuning ---
+torch = "^2.5"
+transformers = "^4.48"
+peft = "^0.14"            # LoRA / QLoRA
+trl = "^0.13"             # SFTTrainer
+accelerate = "^1.2"
+sentencepiece = "^0.2"    # tokenizers de vários modelos open-source
+# bitsandbytes é CUDA-only: instalado apenas em Linux (ver SCOPE.md).
+# No macOS (Apple Silicon) o fine-tuning quantizado roda em GPU externa/Colab.
+bitsandbytes = { version = "^0.45", markers = "platform_system == 'Linux'" }
+
+# --- Benchmark via API proprietária ---
+anthropic = ">=0.40,<1.0"  # Claude (recomendado: claude-haiku-4-5)
+openai = "^1.59"           # alternativa GPT-4o-mini
+
+# --- Avaliação e métricas ---
+scikit-learn = "^1.6"
+matplotlib = "^3.10"
+seaborn = "^0.13"
+
+# --- Ambiente / utilidades ---
+jupyter = "^1.1"
+ipywidgets = "^8.1"       # barras de progresso nos notebooks
+python-dotenv = "^1.0"    # gestão de chaves de API
+tqdm = "^4.67"
+pyyaml = "^6.0"           # leitura do config/config.yaml
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.9"
+ipykernel = "^6.29"
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

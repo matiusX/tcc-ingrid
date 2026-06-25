@@ -216,3 +216,25 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ===== TCC bug-triage — específico do projeto =====
+# Dados (baixados via script; não versionar)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# Resultados gerados
+results/figures/*
+results/metrics/*
+!results/**/.gitkeep
+
+# Modelos / checkpoints de fine-tuning
+models/
+checkpoints/
+*.safetensors
+*.bin
+wandb/
+
+# SO
+.DS_Store
